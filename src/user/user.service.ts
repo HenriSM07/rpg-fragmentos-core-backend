@@ -8,10 +8,19 @@ import * as argon2 from 'argon2';
 export class UserService {
   constructor(@InjectModel('User') private userModel: Model<User>) {}
 
-  async create(name: string, email: string, password: string): Promise<User> {
+  async create(name: string, email: string, password: string): Promise<any> {
+    const existingUser = await this.findByEmail(email);
+    if (existingUser) {
+      throw new Error('Email já está em uso');
+    }
+
     const hashedPassword = await argon2.hash(password);
     const user = new this.userModel({ name, email, password: hashedPassword });
-    return user.save();
+    const savedUser = await user.save();
+    
+    const userObj = savedUser.toObject();
+    const { password: _, ...userWithoutPassword } = userObj;
+    return userWithoutPassword;
   }
 
   async findByEmail(email: string): Promise<User | null> {
@@ -27,19 +36,28 @@ export class UserService {
   }
 
   async findAll(): Promise<User[]> {
-    return this.userModel.find().exec();
+    const users = await this.userModel.find().select('-password').exec();
+    return users;
   }
 
   async findById(id: string): Promise<User | null> {
-    return this.userModel.findById(id).populate('characters').exec();
+    const user = await this.userModel.findById(id).select('-password').populate('characters').exec();
+    return user;
   }
 
-  async update(id: string, body: any): Promise<User | null> {
+  async update(id: string, body: any): Promise<any> {
+    if (body.password) {
+      body.password = await argon2.hash(body.password);
+    }
+    
     const updatedUser = await this.userModel.findByIdAndUpdate(id, body, { new: true }).exec();
     if (!updatedUser) {
       throw new NotFoundException('Usuário não encontrado');
     }
-    return updatedUser;
+    
+    const userObj = updatedUser.toObject();
+    const { password: _, ...userWithoutPassword } = userObj;
+    return userWithoutPassword;
   }
 
   async delete(id: string): Promise<any> {

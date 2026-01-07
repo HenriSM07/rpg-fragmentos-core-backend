@@ -1,99 +1,442 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# RPG Fragmentos - API Core
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API backend para gerenciamento de personagens de RPG no estilo **Ordem Paranormal**. Este sistema permite que jogadores e mestres criem, gerenciem e desenvolvam personagens com atributos, habilidades, inventário e características únicas.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tecnologias
 
-## Description
+- **NestJS** - Framework Node.js
+- **TypeScript** - Linguagem de programação
+- **MongoDB** - Banco de dados NoSQL
+- **Mongoose** - ODM para MongoDB
+- **JWT** - Autenticação com tokens
+- **Argon2** - Hash de senhas
+- **Swagger** - Documentação interativa da API
+- **Class Validator** - Validação de dados
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Configuração
 
-## Project setup
+### Pré-requisitos
+
+- Node.js (v18 ou superior)
+- MongoDB (local ou remoto)
+- npm ou yarn
+
+### Instalação
 
 ```bash
-$ yarn install
+npm install
 ```
 
-## Compile and run the project
+### Variáveis de Ambiente
+
+Crie um arquivo `.env` na raiz do projeto:
+
+```env
+# Porta do servidor
+PORT=9999
+
+# URL base da API
+BASE_URL=http://localhost:9999
+
+# MongoDB
+MONGO_URI=mongodb://localhost:27017/dv-rpg
+
+# JWT
+JWT_SECRET=seu-secret-jwt-aqui
+
+# Ambiente
+NODE_ENV=development
+```
+
+### Executar a aplicação
 
 ```bash
-# development
-$ yarn run start
+# Desenvolvimento (watch mode)
+npm run start:dev
 
-# watch mode
-$ yarn run start:dev
+# Produção
+npm run start:prod
 
-# production mode
-$ yarn run start:prod
+# Build
+npm run build
 ```
 
-## Run tests
+A API estará disponível em `http://localhost:9999` (ou na porta configurada no `.env`)
+
+## Documentação
+
+### Swagger UI
+
+Acesse a documentação interativa da API em:
+```
+http://localhost:9999/api/docs
+```
+
+### Collection Postman
+
+Importe a collection `RPG_Fragmentos_API.postman_collection.json` no Postman para testar todos os endpoints.
+
+## Estrutura da API
+
+### Autenticação
+
+A API utiliza autenticação JWT. Após realizar login, você receberá um token de acesso que deve ser incluído no header `Authorization: Bearer <token>` em todas as requisições protegidas.
+
+## Mapeamento de Endpoints
+
+### Autenticação
+
+#### POST `/auth/login`
+Realiza login do usuário e retorna token JWT.
+
+**Body:**
+```json
+{
+  "email": "usuario@example.com",
+  "password": "senha123"
+}
+```
+
+**Resposta:**
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "652f8e1b3f4d1c2a8c9e1b3f",
+    "email": "usuario@example.com",
+    "name": "Nome do Usuário"
+  }
+}
+```
+
+---
+
+### Usuários
+
+#### POST `/users/register`
+Registra um novo usuário no sistema.
+
+**Body:**
+```json
+{
+  "name": "Nome Completo",
+  "email": "usuario@example.com",
+  "password": "senha123"
+}
+```
+
+#### GET `/users`
+Lista todos os usuários cadastrados.
+
+**Autenticação:** Requerida
+
+#### GET `/users/:id`
+Busca um usuário específico por ID.
+
+**Autenticação:** Requerida
+
+#### PATCH `/users/:id`
+Atualiza dados de um usuário.
+
+**Autenticação:** Requerida
+
+**Body:**
+```json
+{
+  "name": "Novo Nome",
+  "email": "novo@example.com"
+}
+```
+
+#### DELETE `/users/:id`
+Remove um usuário do sistema.
+
+**Autenticação:** Requerida
+
+#### POST `/users/:userId/characters/:characterId`
+Associa um personagem a um usuário.
+
+**Autenticação:** Requerida
+
+---
+
+### Personagens
+
+#### POST `/characters/:userId`
+Cria um novo personagem para um usuário.
+
+**Autenticação:** Requerida
+
+**Body:**
+```json
+{
+  "name": "Arthur Cervero",
+  "age": 28,
+  "description": "Investigador da Ordem Paranormal",
+  "attributes": {
+    "strength": 2,
+    "vigor": 3,
+    "agility": 3,
+    "presence": 4,
+    "intellect": 5
+  },
+  "skills": {
+    "investigation": 5,
+    "occultism": 5,
+    "perception": 4,
+    "willpower": 4
+  },
+  "inventory": []
+}
+```
+
+#### GET `/characters`
+Lista todos os personagens do sistema.
+
+**Autenticação:** Requerida
+
+#### GET `/characters/user/:userId`
+Lista todos os personagens de um usuário específico.
+
+**Autenticação:** Requerida
+
+#### GET `/characters/id/:id`
+Busca um personagem específico por ID.
+
+**Autenticação:** Requerida
+
+#### PATCH `/characters/id/:id`
+Atualiza um personagem existente.
+
+**Autenticação:** Requerida
+
+**Body:**
+```json
+{
+  "skills": {
+    "combat": 3,
+    "perception": 5
+  }
+}
+```
+
+#### DELETE `/characters/id/:id`
+Remove um personagem do sistema.
+
+**Autenticação:** Requerida
+
+---
+
+### Inventário
+
+#### POST `/characters/:characterId/inventory`
+Adiciona um item ao inventário do personagem.
+
+**Autenticação:** Requerida
+
+**Body:**
+```json
+{
+  "name": "Pistola Glock 17",
+  "description": "Pistola semiautomática calibre 9mm",
+  "type": "weapon",
+  "weight": 0.8,
+  "quantity": 1,
+  "value": 2500,
+  "properties": {
+    "damage": "2d6",
+    "range": 30,
+    "ammo": 17
+  }
+}
+```
+
+**Tipos de itens disponíveis:**
+- `weapon` - Armas
+- `armor` - Armaduras
+- `consumable` - Consumíveis
+- `tool` - Ferramentas
+- `misc` - Itens diversos
+- `artifact` - Artefatos paranormais
+- `document` - Documentos
+- `other` - Outros
+
+#### GET `/characters/:characterId/inventory`
+Lista todos os itens do inventário do personagem.
+
+**Autenticação:** Requerida
+
+#### PATCH `/characters/:characterId/inventory/:itemIndex`
+Atualiza um item específico do inventário.
+
+**Autenticação:** Requerida
+
+**Parâmetros:**
+- `itemIndex`: Índice do item no inventário (começa em 0)
+
+**Body:**
+```json
+{
+  "quantity": 2,
+  "properties": {
+    "ammo": 15
+  }
+}
+```
+
+#### DELETE `/characters/:characterId/inventory/:itemIndex`
+Remove um item do inventário.
+
+**Autenticação:** Requerida
+
+**Parâmetros:**
+- `itemIndex`: Índice do item no inventário (começa em 0)
+
+#### DELETE `/characters/:characterId/inventory`
+Limpa todo o inventário do personagem.
+
+**Autenticação:** Requerida
+
+---
+
+### Sistema
+
+#### GET `/helloWorld`
+Endpoint de teste para verificar se a API está funcionando.
+
+#### GET `/system-info`
+Retorna informações sobre o status e versão da API.
+
+---
+
+## Sistema de Atributos
+
+Os personagens possuem 5 atributos fundamentais (valores de 0 a 5):
+
+- **Força (Strength)**: Capacidade física e poder de combate corpo a corpo
+- **Vigor**: Resistência física e capacidade de suportar dano
+- **Agilidade**: Velocidade, destreza e reflexos
+- **Presença**: Carisma, liderança e capacidade de influenciar outros
+- **Intelecto**: Inteligência, conhecimento e capacidade de raciocínio
+
+## Sistema de Habilidades
+
+O sistema inclui uma ampla gama de habilidades que podem ser desenvolvidas (valores de 0 a 5):
+
+### Físicas
+- Acrobacias, Atletismo, Furtividade, Reflexos, Iniciativa
+
+### Combatentes
+- Combate, Táticas, Fortitude
+
+### Sociais
+- Diplomacia, Enganação, Intimidação, Atuação
+
+### Intelectuais
+- Investigação, Ciências, Ocultismo, Tecnologia, Medicina
+
+### Especializadas
+- Pilotagem, Navegação, Profissão, Religião, Sobrevivência
+
+## Sistema de Inventário
+
+Cada personagem possui um inventário que pode armazenar itens com as seguintes propriedades:
+
+- **name**: Nome do item
+- **description**: Descrição detalhada
+- **type**: Tipo do item (weapon, armor, consumable, tool, misc, artifact, document, other)
+- **weight**: Peso em quilogramas
+- **quantity**: Quantidade do item
+- **value**: Valor monetário
+- **properties**: Propriedades customizadas (objeto JSON)
+
+## Códigos de Status HTTP
+
+- `200` - Sucesso
+- `201` - Criado com sucesso
+- `400` - Requisição inválida
+- `401` - Não autenticado
+- `404` - Recurso não encontrado
+- `500` - Erro interno do servidor
+
+## Tratamento de Erros
+
+A API retorna erros no seguinte formato:
+
+```json
+{
+  "statusCode": 400,
+  "timestamp": "2024-01-01T00:00:00.000Z",
+  "path": "/api/endpoint",
+  "method": "POST",
+  "message": "Mensagem de erro descritiva"
+}
+```
+
+## Validação de Dados
+
+Todos os dados de entrada são validados automaticamente usando `class-validator`. A API retorna mensagens de erro descritivas quando os dados não atendem aos requisitos.
+
+## Segurança
+
+- Senhas são hasheadas usando Argon2 antes de serem armazenadas
+- Senhas nunca são retornadas nas respostas da API
+- Autenticação JWT obrigatória para endpoints protegidos
+- Validação de dados em todos os endpoints
+- CORS configurado para permitir requisições de qualquer origem
+
+## Estrutura do Projeto
+
+```
+src/
+├── auth/              # Módulo de autenticação
+│   ├── dto/          # DTOs de autenticação
+│   └── auth.controller.ts
+├── user/              # Módulo de usuários
+│   ├── dto/          # DTOs de usuário
+│   ├── schemas/      # Schemas do MongoDB
+│   └── user.controller.ts
+├── characters/        # Módulo de personagens
+│   ├── dto/          # DTOs de personagens e itens
+│   ├── schemas/      # Schemas do MongoDB
+│   ├── characters.controller.ts
+│   └── inventory.controller.ts
+├── common/           # Recursos compartilhados
+│   └── filters/      # Filtros de exceção
+├── jwt/              # Estratégia JWT
+├── logger.service.ts # Serviço de logging
+└── main.ts           # Arquivo principal
+```
+
+## Scripts Disponíveis
 
 ```bash
-# unit tests
-$ yarn run test
+# Desenvolvimento
+npm run start:dev
 
-# e2e tests
-$ yarn run test:e2e
+# Produção
+npm run start:prod
 
-# test coverage
-$ yarn run test:cov
+# Build
+npm run build
+
+# Testes
+npm run test
+npm run test:e2e
+npm run test:cov
+
+# Linting
+npm run lint
 ```
 
-## Deployment
+## Contribuindo
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+1. Faça um fork do projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
+4. Push para a branch (`git push origin feature/AmazingFeature`)
+5. Abra um Pull Request
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Licença
 
-```bash
-$ yarn install -g mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Este projeto está sob a licença MIT.

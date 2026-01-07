@@ -42,6 +42,16 @@ export interface CharacterDocument extends Document {
     technology?: number;
     willpower?: number;
   };
+  inventory: Array<{
+    _id?: string;
+    name: string;
+    description: string;
+    type: string;
+    weight?: number;
+    quantity: number;
+    value?: number;
+    properties?: Record<string, any>;
+  }>;
 }
 
 export const characterSchema = new Schema<CharacterDocument>(
@@ -86,6 +96,22 @@ export const characterSchema = new Schema<CharacterDocument>(
       tactics: { type: Number, default: 0 },
       technology: { type: Number, default: 0 },
       willpower: { type: Number, default: 0 },
+    },
+    inventory: {
+      type: [{
+        name: { type: String, required: true },
+        description: { type: String, required: true },
+        type: { 
+          type: String, 
+          required: true,
+          enum: ['weapon', 'armor', 'consumable', 'tool', 'misc', 'artifact', 'document', 'other'],
+        },
+        weight: { type: Number, default: 0 },
+        quantity: { type: Number, default: 1, min: 1 },
+        value: { type: Number, default: 0 },
+        properties: { type: Schema.Types.Mixed, default: {} },
+      }],
+      default: [],
     },
   },
   {

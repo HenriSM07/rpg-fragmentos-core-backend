@@ -1,0 +1,641 @@
+{
+	"info": {
+		"_postman_id": "rpg-fragmentos-api",
+		"name": "RPG Fragmentos - API Core",
+		"description": "Collection completa da API de gerenciamento de personagens de RPG no estilo Ordem Paranormal",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "rpg-fragmentos"
+	},
+	"item": [
+		{
+			"name": "🔐 Autenticação",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.environment.set(\"access_token\", jsonData.access_token);",
+									"    pm.environment.set(\"user_id\", jsonData.user.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"arthur.cervero@ordemparanormal.com\",\n    \"password\": \"senhaSegura123!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Autentica um usuário no sistema e retorna um token JWT de acesso."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints de autenticação e login"
+		},
+		{
+			"name": "👥 Usuários",
+			"item": [
+				{
+					"name": "Registrar Usuário",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Arthur Cervero\",\n    \"email\": \"arthur.cervero@ordemparanormal.com\",\n    \"password\": \"senhaSegura123!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/users/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"register"
+							]
+						},
+						"description": "Cria uma nova conta de usuário no sistema."
+					},
+					"response": []
+				},
+				{
+					"name": "Listar Todos os Usuários",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users"
+							]
+						},
+						"description": "Retorna uma lista completa de todos os usuários do sistema."
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar Usuário por ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{user_id}}",
+									"description": "ID do usuário"
+								}
+							]
+						},
+						"description": "Retorna os dados completos de um usuário específico."
+					},
+					"response": []
+				},
+				{
+					"name": "Atualizar Usuário",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Arthur Cervero Atualizado\",\n    \"email\": \"arthur.cervero.novo@ordemparanormal.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/users/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{user_id}}",
+									"description": "ID do usuário"
+								}
+							]
+						},
+						"description": "Atualiza parcialmente os dados de um usuário."
+					},
+					"response": []
+				},
+				{
+					"name": "Deletar Usuário",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{user_id}}",
+									"description": "ID do usuário"
+								}
+							]
+						},
+						"description": "Remove um usuário do sistema (ação permanente)."
+					},
+					"response": []
+				},
+				{
+					"name": "Associar Personagem ao Usuário",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/:userId/characters/:characterId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								":userId",
+								"characters",
+								":characterId"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "{{user_id}}",
+									"description": "ID do usuário"
+								},
+								{
+									"key": "characterId",
+									"value": "{{character_id}}",
+									"description": "ID do personagem"
+								}
+							]
+						},
+						"description": "Vincula um personagem existente à lista de personagens de um usuário."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para gerenciamento de usuários"
+		},
+		{
+			"name": "🎭 Personagens",
+			"item": [
+				{
+					"name": "Criar Personagem",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.environment.set(\"character_id\", jsonData._id || jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Arthur Cervero\",\n    \"age\": 28,\n    \"description\": \"Investigador da Ordem Paranormal, especialista em casos envolvendo entidades do Outro Lado.\",\n    \"attributes\": {\n        \"strength\": 2,\n        \"vigor\": 3,\n        \"agility\": 3,\n        \"presence\": 4,\n        \"intellect\": 5\n    },\n    \"skills\": {\n        \"investigation\": 5,\n        \"occultism\": 5,\n        \"perception\": 4,\n        \"willpower\": 4,\n        \"combat\": 2,\n        \"diplomacy\": 3\n    }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/characters/:userId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"characters",
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "{{user_id}}",
+									"description": "ID do usuário que será dono do personagem"
+								}
+							]
+						},
+						"description": "Cria um novo personagem de RPG no estilo Ordem Paranormal."
+					},
+					"response": []
+				},
+				{
+					"name": "Listar Todos os Personagens",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/characters",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"characters"
+							]
+						},
+						"description": "Retorna uma lista completa de todos os personagens cadastrados no sistema."
+					},
+					"response": []
+				},
+				{
+					"name": "Listar Personagens de um Usuário",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/characters/user/:userId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"characters",
+								"user",
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "{{user_id}}",
+									"description": "ID do usuário"
+								}
+							]
+						},
+						"description": "Retorna todos os personagens criados por um usuário específico."
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar Personagem por ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/characters/id/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"characters",
+								"id",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{character_id}}",
+									"description": "ID do personagem"
+								}
+							]
+						},
+						"description": "Retorna os dados completos de um personagem específico."
+					},
+					"response": []
+				},
+				{
+					"name": "Atualizar Personagem",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"skills\": {\n        \"combat\": 3,\n        \"perception\": 5\n    }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/characters/id/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"characters",
+								"id",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{character_id}}",
+									"description": "ID do personagem"
+								}
+							]
+						},
+						"description": "Atualiza parcialmente os dados de um personagem."
+					},
+					"response": []
+				},
+				{
+					"name": "Deletar Personagem",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/characters/id/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"characters",
+								"id",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{character_id}}",
+									"description": "ID do personagem"
+								}
+							]
+						},
+						"description": "Remove um personagem do sistema (ação permanente)."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para gerenciamento de personagens"
+		},
+		{
+			"name": "ℹ️ Sistema",
+			"item": [
+				{
+					"name": "Hello World",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/helloWorld",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"helloWorld"
+							]
+						},
+						"description": "Endpoint simples para verificar se a API está funcionando."
+					},
+					"response": []
+				},
+				{
+					"name": "Informações do Sistema",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/system-info",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"system-info"
+							]
+						},
+						"description": "Retorna informações sobre o status e versão da API."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints de sistema e informações"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:9999",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "character_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
